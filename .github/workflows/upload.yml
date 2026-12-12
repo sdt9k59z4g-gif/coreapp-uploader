@@ -1,0 +1,32 @@
+name: Upload Video to CoreApp
+
+on:
+  workflow_dispatch: # Позволяет запускать скрипт вручную кнопкой в GitHub
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Клонируем репозиторий
+        uses: actions/checkout@v3
+
+      - name: Устанавливаем Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+
+      - name: Устанавливаем зависимости
+        run: |
+          python -m pip install --upgrade pip
+          pip install selenium yt-dlp pyautogui webdriver-manager
+          sudo apt-get update && sudo apt-get install -y p7zip-full # Устанавливаем 7z
+
+      - name: Запускаем скрипт
+        env:
+          # Здесь мы подтягиваем секреты из настроек репозитория
+          COREAPP_URL: ${{ secrets.COREAPP_URL }}
+          COREAPP_EMAIL: ${{ secrets.COREAPP_EMAIL }}
+          COREAPP_PASSWORD: ${{ secrets.COREAPP_PASSWORD }}
+          VK_VIDEO_URL: ${{ secrets.VK_VIDEO_URL }}
+        run: python coreapp_uploader.py
